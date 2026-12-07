@@ -1,0 +1,28 @@
+# зависимости и окружение
+ecocity/vendor/
+node_modules/
+**/.env
+**/.env.*
+!**/.env.example
+# служебные файлы Laravel
+ecocity/storage/logs/*
+!ecocity/storage/logs/.gitignore
+ecocity/storage/framework/cache/*
+ecocity/storage/framework/sessions/*
+ecocity/storage/framework/views/*
+ecocity/storage/framework/testing/*
+!ecocity/storage/framework/**/.gitignore
+ecocity/storage/app/public/*
+!ecocity/storage/app/public/.gitignore
+ecocity/public/storage
+ecocity/public/build
+ecocity/public/hot
+.phpunit.result.cache
+# IDE и ОС
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+# прочее
+*.bundle
+tmp-skeleton/

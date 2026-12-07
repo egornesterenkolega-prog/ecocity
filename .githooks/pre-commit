@@ -1,0 +1,48 @@
+#!/bin/sh
+# EcoCity pre-commit: проверяются только индексированные (staged) файлы.
+fail=0
+files=$(git diff --cached --name-only --diff-filter=ACM)
+[ -z "$files" ] && exit 0
+
+for f in $files; do
+  base=$(basename "$f")
+  case "$base" in
+    .env.example) ;;
+    .env|.env.*) echo "ОШИБКА: нельзя коммитить $f (секреты). Разрешён только .env.example."; fail=1;;
+  esac
+  size=$(git cat-file -s ":$f" 2>/dev/null || echo 0)
+  if [ "$size" -gt 1048576 ]; then echo "ОШИБКА: $f больше 1 МБ ($size байт)."; fail=1; fi
+done
+
+php_files=""
+for f in $files; do
+  case "$f" in *.php|*.blade.php) php_files="$php_files $f";; esac
+done
+
+for f in $php_files; do
+  content=$(git show ":$f")
+  hit=$(printf '%s\n' "$content" | grep -nE '(^|[^A-Za-z0-9_>:$])(dd|dump|var_dump|ray)\(' | grep -v '^\s*//' )
+  if [ -n "$hit" ]; then
+    printf '%s\n' "$hit" | while IFS= read -r line; do echo "ОШИБКА: $f:${line%%:*}: отладочный вызов запрещён (dd(, dump(, var_dump(, ray()."; done
+    fail=1
+  fi
+  case "$f" in
+    *.blade.php) ;;
+    *.php)
+      tmp=$(mktemp); git show ":$f" > "$tmp"
+      if ! out=$(php -l "$tmp" 2>&1); then echo "ОШИБКА: синтаксис PHP в $f:"; echo "$out"; fail=1; fi
+      rm -f "$tmp";;
+  esac
+done
+
+if [ -n "$php_files" ]; then
+  if [ -x ecocity/vendor/bin/pint ]; then
+    plain=""; for f in $php_files; do case "$f" in *.blade.php) ;; *) plain="$plain $f";; esac; done
+    if [ -n "$plain" ] && ! ecocity/vendor/bin/pint --test $plain >/dev/null 2>&1; then
+      echo "ОШИБКА: стиль кода (Pint). Выполните: ecocity/vendor/bin/pint $plain"; fail=1
+    fi
+  else
+    echo "ПРЕДУПРЕЖДЕНИЕ: ecocity/vendor/bin/pint не найден — проверка стиля пропущена (composer install)."
+  fi
+fi
+exit $fail

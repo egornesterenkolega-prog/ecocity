@@ -1,0 +1,20 @@
+#!/bin/sh
+# EcoCity commit-msg: Conventional Commits (раздел 13.3).
+msg_file="$1"
+first=$(head -n 1 "$msg_file")
+case "$first" in Merge\ *|Revert\ *|fixup!\ *|squash!\ *) exit 0;; esac
+
+lower=$(printf '%s' "$first" | tr '[:upper:]' '[:lower:]' | sed 's/^ *//;s/ *$//')
+case "$lower" in
+  fix|update|wip|123|правки|final|final2) echo "ОШИБКА: сообщение «$first» запрещено."; exit 1;;
+esac
+re='^(feat|fix|test|refactor|docs|style|perf|chore|build)(\((auth|teams|invites|events|registrations|waitlist|notifications|audit|reports|db|site)\))?!?: .+'
+if ! printf '%s' "$first" | grep -Eq "$re"; then
+  echo "ОШИБКА: формат <тип>(<область>): <описание>. Типы: feat fix test refactor docs style perf chore build;"
+  echo "области: auth teams invites events registrations waitlist notifications audit reports db site."
+  exit 1
+fi
+len=$(printf '%s' "$first" | awk '{ print length($0) }')
+if [ "$len" -gt 72 ]; then echo "ОШИБКА: первая строка $len символов (максимум 72)."; exit 1; fi
+case "$first" in *.) echo "ОШИБКА: в конце первой строки не должно быть точки."; exit 1;; esac
+exit 0

@@ -1,0 +1,36 @@
+<?php
+
+return [
+    'title' => 'Журнал аудита',
+    'system' => 'Система',
+    'all' => 'Все',
+    'empty' => 'Записей не найдено.',
+    'filter' => 'Применить',
+    'reset' => 'Сбросить',
+    'cols' => ['date' => 'Дата и время', 'user' => 'Пользователь', 'action' => 'Действие', 'object' => 'Объект', 'changes' => 'Изменения', 'ip' => 'IP'],
+    'old' => 'Было',
+    'new' => 'Стало',
+    'filters' => ['user' => 'Пользователь', 'subject_type' => 'Тип объекта', 'action' => 'Действие', 'from' => 'С', 'to' => 'По'],
+    'subjects' => [
+        'Team' => 'Команда', 'Event' => 'Мероприятие', 'EventRegistration' => 'Регистрация',
+        'User' => 'Пользователь', 'VolunteerApplication' => 'Заявка волонтёра',
+        'TeamJoinRequest' => 'Заявка в команду', 'TeamInvite' => 'Приглашение',
+    ],
+    'actions' => [
+        'auth.login' => 'Вход', 'auth.login_failed' => 'Неудачная попытка входа', 'auth.logout' => 'Выход',
+        'team.created' => 'Команда создана', 'team.member_joined' => 'Участник вступил в команду',
+        'team.member_removed' => 'Участник покинул команду', 'team.captain_transferred' => 'Передача капитанства',
+        'team.disbanded' => 'Команда расформирована', 'team.invite_used' => 'Приглашение использовано',
+        'team.invite_created' => 'Приглашение создано', 'team.invite_revoked' => 'Приглашение отозвано',
+        'registration.created' => 'Регистрация команды', 'registration.waitlisted' => 'Постановка в лист ожидания',
+        'registration.cancelled' => 'Отмена регистрации', 'registration.confirmed_from_waitlist' => 'Подтверждение из листа ожидания',
+        'registration.waitlist_expired' => 'Лист ожидания истёк', 'registration.event_cancelled' => 'Регистрация отменена (отмена мероприятия)',
+        'event.created' => 'Мероприятие создано', 'event.updated' => 'Мероприятие изменено', 'event.deleted' => 'Мероприятие удалено',
+        'event.status_changed' => 'Смена статуса мероприятия', 'event.attendance_saved' => 'Отметки присутствия сохранены',
+        'user.blocked' => 'Пользователь заблокирован', 'user.unblocked' => 'Пользователь разблокирован',
+        'profile.updated' => 'Профиль изменён', 'profile.password_changed' => 'Пароль изменён',
+        'volunteer_application.approved' => 'Заявка волонтёра одобрена', 'volunteer_application.rejected' => 'Заявка волонтёра отклонена',
+        'join_request.created' => 'Заявка в команду подана', 'join_request.approved' => 'Заявка в команду одобрена',
+        'join_request.rejected' => 'Заявка в команду отклонена', 'join_request.revoked' => 'Заявка в команду отозвана',
+    ],
+];

@@ -1,0 +1,226 @@
+erDiagram
+    users {
+        bigint id PK
+        varchar name
+        varchar email UK
+        varchar phone UK
+        varchar password
+        enum role
+        boolean is_blocked
+        varchar blocked_reason
+        datetime blocked_at
+        boolean must_change_password
+        varchar remember_token
+        datetime created_at
+        datetime updated_at
+    }
+    sessions {
+        varchar id PK
+        bigint user_id
+        varchar ip_address
+        text user_agent
+        longtext payload
+        int last_activity
+    }
+    cache {
+        varchar key PK
+        mediumtext value
+        int expiration
+    }
+    cache_locks {
+        varchar key PK
+        varchar owner
+        int expiration
+    }
+    jobs {
+        bigint id PK
+        varchar queue
+        longtext payload
+        tinyint attempts
+        int reserved_at
+        int available_at
+        int created_at
+    }
+    job_batches {
+        varchar id PK
+        varchar name
+        int total_jobs
+        int pending_jobs
+        int failed_jobs
+        longtext failed_job_ids
+        int created_at
+    }
+    failed_jobs {
+        bigint id PK
+        varchar uuid UK
+        text connection
+        text queue
+        longtext payload
+        longtext exception
+        timestamp failed_at
+    }
+    directions {
+        bigint id PK
+        varchar name UK
+        varchar slug UK
+        text description
+        varchar placeholder_image
+        smallint sort_order
+    }
+    teams {
+        bigint id PK
+        varchar name
+        text description
+        datetime disbanded_at
+        varchar active_name_key UK "generated: name if not disbanded"
+        datetime created_at
+        datetime updated_at
+    }
+    team_members {
+        bigint id PK
+        bigint team_id FK
+        bigint user_id FK
+        boolean is_captain
+        datetime joined_at
+        datetime left_at
+        enum leave_reason
+        bigint active_user_key UK "generated: user_id if active"
+        bigint captain_team_key UK "generated: team_id if active captain"
+    }
+    team_join_requests {
+        bigint id PK
+        bigint team_id FK
+        bigint user_id FK
+        enum status
+        varchar comment
+        bigint decided_by FK
+        datetime decided_at
+        varchar pending_key UK "generated: team:user if pending"
+        datetime created_at
+        datetime updated_at
+    }
+    team_invites {
+        bigint id PK
+        bigint team_id FK
+        bigint created_by FK
+        char token_hash UK "SHA-256"
+        datetime expires_at
+        smallint max_uses
+        smallint uses_count "CHECK uses_count le max_uses"
+        datetime revoked_at
+        datetime created_at
+    }
+    events {
+        bigint id PK
+        varchar title
+        bigint direction_id FK
+        text description
+        datetime starts_at
+        datetime ends_at
+        varchar address
+        smallint capacity "CHECK gt 0"
+        datetime registration_starts_at
+        datetime registration_ends_at
+        enum status
+        text cancel_reason
+        varchar image
+        int version "optimistic lock"
+        bigint created_by FK
+        datetime created_at
+        datetime updated_at
+    }
+    event_status_history {
+        bigint id PK
+        bigint event_id FK
+        enum from_status
+        enum to_status
+        bigint changed_by FK "NULL = System"
+        text comment
+        datetime created_at
+    }
+    event_registrations {
+        bigint id PK
+        bigint event_id FK
+        bigint team_id FK
+        enum status
+        smallint members_count "denormalized"
+        bigint registered_by FK
+        datetime queued_at
+        datetime confirmed_at
+        datetime cancelled_at
+        varchar cancel_reason
+        varchar active_key UK "generated: event:team if active"
+        datetime created_at
+        datetime updated_at
+    }
+    registration_members {
+        bigint id PK
+        bigint registration_id FK
+        bigint user_id FK
+        boolean attended "NULL = not marked"
+    }
+    volunteer_applications {
+        bigint id PK
+        varchar name
+        varchar email
+        varchar phone
+        enum format
+        varchar team_name
+        bigint direction_id FK
+        set time_slots
+        varchar comment
+        boolean consent
+        enum status
+        varchar reject_reason
+        bigint decided_by FK
+        datetime decided_at
+        bigint user_id FK
+        varchar ip
+        varchar pending_email_key UK "generated: email if pending"
+        datetime created_at
+        datetime updated_at
+    }
+    notifications {
+        char id PK "uuid"
+        varchar type
+        varchar notifiable_type
+        bigint notifiable_id
+        text data
+        timestamp read_at
+        timestamp created_at
+        timestamp updated_at
+    }
+    audit_logs {
+        bigint id PK
+        bigint user_id FK "NULL = System"
+        varchar action
+        varchar subject_type
+        bigint subject_id
+        json old_values
+        json new_values
+        varchar ip
+        datetime created_at
+    }
+
+    users |o--o{ sessions : "has"
+    users ||--o{ team_members : "membership history"
+    teams ||--o{ team_members : "has"
+    teams ||--o{ team_join_requests : "receives"
+    users ||--o{ team_join_requests : "submits"
+    users |o--o{ team_join_requests : "decides"
+    teams ||--o{ team_invites : "has"
+    users ||--o{ team_invites : "creates"
+    directions ||--o{ events : "classifies"
+    users |o--o{ events : "creates"
+    events ||--o{ event_status_history : "has"
+    users |o--o{ event_status_history : "changes"
+    events ||--o{ event_registrations : "has"
+    teams ||--o{ event_registrations : "registers"
+    users |o--o{ event_registrations : "registered_by"
+    event_registrations ||--o{ registration_members : "snapshot"
+    users ||--o{ registration_members : "attends"
+    directions ||--o{ volunteer_applications : "preferred"
+    users |o--o{ volunteer_applications : "decided_by"
+    users |o--o{ volunteer_applications : "created user"
+    users |o--o{ audit_logs : "acts"
+    users ||--o{ notifications : "polymorphic notifiable"
